@@ -1,0 +1,22 @@
+name: Bug
+description: Something in Groundcrew behaves wrongly (skill, gate check, CLI or hook).
+labels: [bug]
+body:
+  - type: input
+    id: agent
+    attributes:
+      label: Agent and version
+      placeholder: Claude Code 2.1.x / Codex / Cursor / Antigravity / Gemini CLI
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked, what Groundcrew did, what you expected. Paste gate output if relevant. No secrets.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce

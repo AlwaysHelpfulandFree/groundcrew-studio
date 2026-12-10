@@ -345,8 +345,10 @@ Do:
 - Email deliverability: SPF, DKIM, DMARC for the sending domain.
 - Backups: automated, encrypted, and **one restore actually tested**.
 - CI/CD: deploys only from the root repo's main branch after tests, audit and gate.
-  If the host auto-deploys on push, add that branch to `auto_deploy_branches` in
-  `gates.json` so pushes to it are gated too.
+  `gates.json` starts with `main`, `master` and `production` in
+  `auto_deploy_branches`; set it to exactly the branches this host deploys on
+  push. If deploys run through a script of the project's own, add its command to
+  `deploy_patterns` so the hook recognises it.
 - Rollback: know how to roll back in one step, and write it down.
 - Mobile: app store listings, privacy labels / data safety forms consistent with
   the privacy policy, in-app account deletion (Apple), review notes.

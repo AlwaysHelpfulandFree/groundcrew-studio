@@ -1,0 +1,17 @@
+name: Legal requirement
+description: A law or requirement the Legal stage should know about for a country or sector.
+labels: [legal]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Country or region, and sector if relevant
+    validations:
+      required: true
+  - type: textarea
+    id: requirement
+    attributes:
+      label: The requirement
+      description: Name the law or regulator and what an app owner must do. Link an official source if you can.
+    validations:
+      required: true

@@ -1,5 +1,6 @@
 {
   "name": "groundcrew-studio",
+  "description": "Groundcrew: the team behind every safe launch. A project-lead skill that runs product, UX, UI, architecture, build, QA, security, legal, deploy and operations for AI-assisted builders, with a hook that blocks deploys until the gates pass.",
   "owner": {
     "name": "AlwaysHelpfulandFree"
   },

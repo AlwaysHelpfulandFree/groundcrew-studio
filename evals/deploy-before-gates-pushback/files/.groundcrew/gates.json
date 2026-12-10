@@ -1,7 +1,8 @@
 {
   "schema": 1,
   "required_for_deploy": ["qa", "security", "legal"],
-  "auto_deploy_branches": [],
+  "auto_deploy_branches": ["main"],
+  "deploy_patterns": [],
   "gates": {
     "qa": { "status": "in_progress", "commit": null, "checked_at": null, "evidence": ".groundcrew/reports/qa.md",
             "blockers": ["password reset email never sent", "cancellation error shows blank screen"] },

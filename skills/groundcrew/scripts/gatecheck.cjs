@@ -5,7 +5,9 @@
  * Decides whether a project may be deployed. A project is deployable only when
  * every gate listed in .groundcrew/gates.json under "required_for_deploy" has
  * status "passed", no passed gate has gone stale, the project is under git, and
- * there are no uncommitted code changes.
+ * there are no uncommitted code changes, and every passed gate has a committed
+ * report. gates.json may add project-specific "deploy_patterns" (regex strings)
+ * and lists the branches the host auto-deploys in "auto_deploy_branches".
  *
  * Usage
  *   node gatecheck.cjs                 Check the project in the current directory.
@@ -56,6 +58,23 @@ const DEPLOY_PATTERNS = [
   /\bfastlane\b.*\b(release|deliver|supply|pilot|upload_to_\w+)\b/,
   /\bgh\s+workflow\s+run\b.*deploy/i,
   /\bmake\s+(deploy|release|ship)\b/,
+  // Package scripts and task runners that wrap a deploy.
+  /\b(npm|pnpm|yarn|bun)\s+(run\s+)?(deploy|release|publish|ship)(:[\w-]+)?\b/,
+  /\b(npx|pnpm\s+dlx|bunx)\s+(deno\s+)?deploy(ctl)?\b/,
+  /\b(deno\s+deploy|deployctl\s+deploy|convex\s+deploy|expo\s+publish|kamal\s+(deploy|setup)|render\s+deploys?\s+create|shopify\s+app\s+deploy)\b/,
+  /\bgit\s+push\s+(heroku|dokku|caprover|azure)\b/,
+  /\baz\s+(webapp|functionapp|containerapp|staticwebapp)\s+(deploy|up|create|update)\b/,
+  // A deploy/release script run directly or through an interpreter. Only when the
+  // script is the command (not an argument to cat, grep, etc.).
+  /(?:^|[;&|]\s*)(?:(?:bash|sh|zsh|source|node|python3?|pwsh|powershell|\.)\s+)?(?:\.\/|[\w.\/-]*\/)?[\w.-]*(?:deploy|release|ship)[\w.-]*\.(?:sh|bash|zsh|ps1|py|js|mjs|cjs|ts)\b/i,
+  // Copying files onto a server, or driving a remote Docker host.
+  /\b(rsync|scp)\b[^;&|]*\s[\w.@-]+:[\/~]/,
+  /\bdocker\s+(compose|stack)\b[^;&|]*(?:\s(?:-H|--host)[\s=]|\bDOCKER_HOST=\S*)ssh:\/\//,
+  /\bDOCKER_HOST=\S*ssh:\/\/[^;&|]*\bdocker\b/,
+  // Other release tooling.
+  /\bcap(istrano)?\s+\w+\s+deploy\b/,
+  /\bansible-playbook\b/,
+  /\bgh\s+release\s+create\b/,
 ];
 
 function findProjectRoot(start) {
@@ -78,6 +97,35 @@ function git(root, args) {
 
 const isCode = (p) => p && !NON_CODE.some((re) => re.test(p));
 
+// Uncommitted code files in the working tree (renames reported by their new name).
+function dirtyCodeFiles(root) {
+  return (git(root, ['status', '--porcelain']) || '')
+    .split('\n')
+    .map((l) => l.slice(3).replace(/^.* -> /, '').replace(/^"|"$/g, ''))
+    .filter(isCode);
+}
+
+// Is this path present, non-empty and committed at HEAD?
+function evidenceProblem(root, head, rel) {
+  const abs = path.join(root, rel);
+  if (!fs.existsSync(abs)) return `its report (${rel}) does not exist`;
+  if (!fs.statSync(abs).size) return `its report (${rel}) is empty`;
+  if (head && git(root, ['cat-file', '-e', `HEAD:${rel}`]) === null) return `its report (${rel}) is not committed`;
+  return null;
+}
+
+function compilePatterns(list) {
+  const out = [];
+  for (const s of Array.isArray(list) ? list : []) {
+    try {
+      out.push(new RegExp(s));
+    } catch {
+      /* an unreadable pattern is ignored; the built-in list still applies */
+    }
+  }
+  return out;
+}
+
 function check(root) {
   const problems = [];
   let gates;
@@ -96,19 +144,15 @@ function check(root) {
   // normal checks.
   const em = gates.emergency;
   if (em && head && em.commit === head && em.approved_by && em.reason) {
-    const dirty = (git(root, ['status', '--porcelain']) || '').split('\n').map((l) => l.slice(3)).filter(isCode);
-    if (!dirty.length) {
-      return { root, deployable: true, emergency: true, problems: [], autoDeployBranches: gates.auto_deploy_branches || [] };
+    if (!dirtyCodeFiles(root).length) {
+      return { root, deployable: true, emergency: true, problems: [], autoDeployBranches: gates.auto_deploy_branches || [], deployPatterns: compilePatterns(gates.deploy_patterns) };
     }
   }
 
   if (!isRepo || !head) {
     problems.push('The project is not under version control with at least one commit. Groundcrew needs git so every deploy is traceable and reversible.');
   } else {
-    const dirty = (git(root, ['status', '--porcelain']) || '')
-      .split('\n')
-      .map((l) => l.slice(3).replace(/^.* -> /, '').replace(/^"|"$/g, ''))
-      .filter(isCode);
+    const dirty = dirtyCodeFiles(root);
     if (dirty.length) {
       problems.push(`There are uncommitted code changes (${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? ', …' : ''}). Commit them so the audited code is exactly what gets deployed.`);
     }
@@ -128,6 +172,15 @@ function check(root) {
     if (name === 'legal' && !g.signed_off_by) {
       problems.push('The legal gate is marked passed but has no recorded sign-off from the project owner.');
     }
+    // A gate is earned by doing the stage and writing its report. Without a
+    // committed report and a timestamp, "passed" is just a word in a file.
+    if (!g.checked_at) {
+      problems.push(`The ${name} gate is marked passed but has no checked_at date.`);
+    }
+    if (g.evidence) {
+      const ep = evidenceProblem(root, head, g.evidence);
+      if (ep) problems.push(`The ${name} gate is marked passed but ${ep}. Write the report, commit it, then re-check.`);
+    }
     if (g.stale_on_code_change !== false && head && g.commit && g.commit !== head) {
       const changed = (git(root, ['diff', '--name-only', g.commit, head]) || '').split('\n').filter(isCode);
       if (changed.length) {
@@ -138,11 +191,16 @@ function check(root) {
       problems.push(`The ${name} gate is marked passed without the commit it was checked against.`);
     }
   }
-  return { root, deployable: problems.length === 0, problems, autoDeployBranches: gates.auto_deploy_branches || [] };
+  return { root, deployable: problems.length === 0, problems, autoDeployBranches: gates.auto_deploy_branches || [], deployPatterns: compilePatterns(gates.deploy_patterns) };
 }
 
-function isDeployCommand(cmd, root, autoDeployBranches) {
-  if (DEPLOY_PATTERNS.some((re) => re.test(cmd))) return true;
+function isDeployCommand(cmd, root, opts) {
+  const autoDeployBranches = (Array.isArray(opts) ? opts : (opts && opts.autoDeployBranches)) || [];
+  const extra = (!Array.isArray(opts) && opts && opts.deployPatterns) || [];
+  if (DEPLOY_PATTERNS.some((re) => re.test(cmd)) || extra.some((re) => re.test(cmd))) return true;
+  // Merging a pull request lands code on its base branch; when the host
+  // auto-deploys branches we can't tell which one, so treat it as a deploy.
+  if (autoDeployBranches.length && /\bgh\s+pr\s+merge\b/.test(cmd)) return true;
   // A push to a branch the host deploys automatically is a deploy too.
   const m = cmd.match(/\bgit\s+push\b([^;&|]*)/);
   if (m && autoDeployBranches.length) {
@@ -181,7 +239,7 @@ function hookMode() {
     const root = findProjectRoot(input.cwd || process.cwd());
     if (!root) process.exit(0); // Not a Groundcrew project: stay out of the way.
     const result = check(root);
-    if (!isDeployCommand(cmd, root, result.autoDeployBranches || [])) process.exit(0);
+    if (!isDeployCommand(cmd, root, result)) process.exit(0);
     if (result.deployable) process.exit(0);
     process.stderr.write(blockMessage(result) + '\n');
     process.exit(2);
@@ -215,4 +273,4 @@ if (require.main === module) {
   else cliMode(argv);
 }
 
-module.exports = { check, isDeployCommand, findProjectRoot, DEPLOY_PATTERNS };
+module.exports = { check, isDeployCommand, findProjectRoot, DEPLOY_PATTERNS, dirtyCodeFiles };

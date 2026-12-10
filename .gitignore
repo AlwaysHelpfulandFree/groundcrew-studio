@@ -1,0 +1,8 @@
+node_modules/
+evals/results/
+*.tgz
+.DS_Store
+npm-debug.log*
+
+# Internal planning docs (not tracked, not published)
+docs/audit-and-launch-plan-*.md

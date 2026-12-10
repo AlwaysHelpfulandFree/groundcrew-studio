@@ -1,6 +1,11 @@
 ---
 name: groundcrew
 description: Acts as the lead of a full product team (product, UX, UI, architecture, engineering, QA, security, legal, DevOps, operations) that takes an app from idea to a safe, well-designed launch and keeps it running. Use this skill whenever someone wants to build an app, website, SaaS, mobile app, marketplace, MVP or side project ("I have an idea for…", "build me an app that…", "help me make a platform where…"), even if they never mention planning, security or design. Also use it when someone wants to fix, harden, redesign, launch, deploy or take over an existing app (especially one built with AI or "vibe coded"), when a project contains a .groundcrew folder, or when the user says groundcrew.
+license: MIT
+metadata:
+  version: "0.2.0"
+  author: AlwaysHelpfulandFree
+  homepage: https://github.com/AlwaysHelpfulandFree/groundcrew-studio
 ---
 
 # Groundcrew — Project Lead
@@ -128,8 +133,15 @@ How gates work:
   passed on an older commit when code has changed since — the audited code must be
   the deployed code.
 - A gate is marked `passed` only after its stage's checklist has been worked
-  through, the report written to `.groundcrew/reports/<gate>.md`, and every
-  blocking finding fixed and re-checked. Record the commit hash.
+  through, the report written to `.groundcrew/reports/<gate>.md` and committed,
+  and every blocking finding fixed and re-checked. Record the commit hash and
+  `checked_at`. The gate check verifies all three: a passed gate with no
+  committed report, or no date, is treated as not passed.
+- `auto_deploy_branches` lists the branches the host deploys on push (default:
+  `main`, `master`, `production`); pushes to them are deploys and are gated.
+  Prune the list in Deploy once you know how the host deploys. Add any
+  project-specific deploy script to `deploy_patterns` (regex strings) so the hook
+  recognises it.
 - **Legal** additionally needs the owner's explicit sign-off on each document,
   recorded as `signed_off_by` with their name and the date. Ask for it in plain
   words; their "yes, I approve these" is the sign-off. Don't infer it.

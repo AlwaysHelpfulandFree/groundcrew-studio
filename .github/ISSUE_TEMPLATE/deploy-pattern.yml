@@ -1,0 +1,24 @@
+name: Deploy pattern
+description: A deploy command the gate let through, or an everyday command it wrongly blocked.
+labels: [gate]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Deploy command that was NOT blocked
+        - Everyday command that WAS blocked
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: The exact command
+      placeholder: e.g. npx some-host deploy --prod
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: What it does and which host or tool it belongs to

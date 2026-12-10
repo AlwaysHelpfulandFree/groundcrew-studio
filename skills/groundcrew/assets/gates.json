@@ -1,7 +1,8 @@
 {
   "schema": 1,
   "required_for_deploy": ["qa", "security", "legal"],
-  "auto_deploy_branches": [],
+  "auto_deploy_branches": ["main", "master", "production"],
+  "deploy_patterns": [],
   "gates": {
     "qa": {
       "status": "pending",

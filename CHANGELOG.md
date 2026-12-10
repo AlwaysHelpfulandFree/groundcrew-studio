@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to Groundcrew are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow semver.
+
+## [0.2.0] - 2026-12-10
+
+### Changed (gate behaviour)
+- `gates.json` now ships with `auto_deploy_branches: ["main", "master", "production"]`,
+  so a `git push` into a host's git integration (Vercel, Netlify, Cloudflare Pages,
+  Railway and similar) is gated by default. Prune the list in the Deploy stage.
+- A gate marked `passed` must now have a `checked_at` date and a report at its
+  `evidence` path that exists, is non-empty and is committed. "Passed" without
+  the work behind it no longer clears the gate.
+- `gh pr merge` counts as a deploy whenever auto-deploy branches are configured.
+
+### Added
+- Deploy patterns for package scripts (`npm run deploy`, `pnpm deploy`,
+  `yarn release`, `npm publish`), deploy and release scripts run directly or via
+  an interpreter (`./deploy.sh`, `bash deploy.sh`, `node scripts/deploy.js`),
+  `rsync`/`scp` to a remote host, remote Docker hosts over SSH, Capistrano,
+  Ansible, `gh release create`, Kamal, Deno Deploy, Convex, Azure, Dokku and
+  CapRover.
+- `deploy_patterns` in `gates.json`: project-specific regex strings the hook
+  also blocks (for a custom deploy script, say).
+- A unit test suite for the gate (`npm test`, zero dependencies) and a CI
+  workflow running it on Linux, macOS and Windows across Node 18, 20 and 22.
+- A release workflow that publishes to npm with provenance.
+- Plugin icon, marketplace description, `CONTRIBUTING.md`, `SECURITY.md`,
+  `CODE_OF_CONDUCT.md`, issue and pull request templates, `.gitignore`.
+- SKILL.md frontmatter now carries `license` and `metadata` per the Agent Skills spec.
+
+### Fixed
+- Evals moved to `evals/` at the plugin root, where `claude plugin eval` finds them.
+  The deploy-pushback case now copies the gate check from the skill at scaffold
+  time instead of keeping a second copy that could drift.
+- `engines.node` corrected to `>=18` (the Skills CLI used by
+  `npx groundcrew-studio install` needs Node 22.20 or newer).
+- The emergency-path dirty check now handles renamed files the same way as the
+  main check.
+
+## [0.1.0] - 2026-11-05
+
+- First release: project-lead skill, stage playbooks, non-negotiables, default
+  stack, rescue audit, deploy gate (CLI and Claude Code hook), plugin manifest,
+  npm CLI, three eval cases.

@@ -1,0 +1,15 @@
+name: Generated-design tell
+description: A visual pattern that makes an app look AI-generated and should be in the UI checklist.
+labels: [design]
+body:
+  - type: textarea
+    id: tell
+    attributes:
+      label: Describe the tell
+      description: What it looks like and why it reads as generated. Describe the pattern, not a brand or a person's work.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What a thoughtful designer would do instead
