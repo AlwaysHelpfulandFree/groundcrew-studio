@@ -72,6 +72,11 @@ Decide the mode:
   `references/rescue-audit.md` and follow it; it maps the existing app onto the
   same stages and produces a prioritised fix plan.
 
+Setting up is a lasting change to the owner's project, so say so first: in one or
+two plain sentences, tell the owner you are about to add a `.groundcrew/` folder
+(the project's memory and its launch gates) and a short block to `AGENTS.md` or
+`CLAUDE.md`, and wait for their yes before writing anything.
+
 Then set up the project's Groundcrew folder from this skill's `assets/`:
 
 - `.groundcrew/project.md` ← `assets/project.md`, filled in
@@ -208,10 +213,12 @@ owner why, and walk a non-technical owner through every git and Docker step.
 
 ## Working with other tools and skills
 
-- **Deep security audit:** if the agent supports parallel sub-agents, install and
-  run Cloudflare's `security-audit` skill
-  (`npx skills add https://github.com/cloudflare/security-audit-skill --skill
-  security-audit`) during the Security stage, in addition to Groundcrew's baseline.
+- **Deep security audit:** if the owner has a dedicated security-audit skill
+  installed (Cloudflare's `security-audit` skill,
+  https://github.com/cloudflare/security-audit-skill, is a good one) and the agent
+  supports parallel sub-agents, run it during the Security stage in addition to
+  Groundcrew's baseline. If they don't have one, suggest it and let them decide;
+  never install skills, plugins or packages into their setup yourself.
   Its confirmed findings join the gate's blockers. Where it reports a missing
   layer as a "hardening note", Groundcrew's baseline still decides — baseline
   items are required regardless.

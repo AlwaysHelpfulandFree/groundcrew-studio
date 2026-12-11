@@ -73,11 +73,9 @@ const REPLACEMENTS = {
         '  commands mechanically; tell the owner it exists.',
     ],
     [
-      '  (`npx skills add https://github.com/cloudflare/security-audit-skill --skill\n' +
-        '  security-audit`) during the Security stage, in addition to Groundcrew\'s baseline.',
-      '  (install it as its own repository describes:\n' +
-        '  https://github.com/cloudflare/security-audit-skill) during the Security stage,\n' +
-        '  in addition to Groundcrew\'s baseline.',
+      '  installed (Cloudflare\'s `security-audit` skill,\n' +
+        '  https://github.com/cloudflare/security-audit-skill, is a good one) and the agent\n',
+      '  installed (Cloudflare publishes a well-known one) and the agent\n',
     ],
     [
       '- `scripts/gatecheck.cjs` — the deploy gate (CLI and Claude Code hook).\n',
@@ -142,6 +140,11 @@ function transform(rel, text) {
   for (const banned of ['gatecheck', 'assets/Makefile', 'npx ', 'curl ']) {
     if (text.includes(banned)) throw new Error(`${rel}: directory edition still contains "${banned}"`);
   }
+  // The directory refuses skills that point Claude at instructions on someone
+  // else's domain, so the only URL the edition may carry is this repository.
+  for (const url of text.match(/https?:\/\/[^\s)`>]+/g) || []) {
+    if (!url.startsWith(FULL)) throw new Error(`${rel}: external URL in directory edition: ${url}`);
+  }
   return text;
 }
 
@@ -163,6 +166,12 @@ function build() {
         `This folder is the plugin as listed in the claude.ai plugin directory. It is\n` +
         `generated from \`skills/groundcrew/\` by \`tools/build-directory-edition.cjs\`;\n` +
         `do not edit it by hand.\n\n` +
+        `## What it changes in your project\n\n` +
+        `When you start a project with Groundcrew, it asks for your go-ahead and then adds\n` +
+        `a \`.groundcrew/\` folder (the project file, the gates file and stage reports) and\n` +
+        `a short Groundcrew block to your \`AGENTS.md\` or \`CLAUDE.md\`, so that other\n` +
+        `agents respect the same rules and gates. Both are meant to be committed. It\n` +
+        `installs nothing else and never changes files outside the project.\n\n` +
         `It contains the skill text only: the stages, the rules and the gates. The\n` +
         `directory accepts no scripts or hooks from an unverified organisation, so the\n` +
         `deploy-gate script and the Claude Code hook that blocks deploy commands are\n` +
