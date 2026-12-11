@@ -47,6 +47,19 @@ jobs:
             exit 1
           fi
 
+      # The eval harness refuses to grant the agent a shell tool it cannot
+      # confine. On Linux Claude Code confines shell commands with bubblewrap,
+      # which the Ubuntu runners do not ship, and Ubuntu 24.04 also blocks the
+      # unprivileged user namespaces bubblewrap needs. Install it, lift that
+      # restriction on this throwaway runner, and prove it works.
+      - name: Install the sandbox for the agent's shell tool
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q bubblewrap socat
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all true
+          echo "bubblewrap can create a sandbox on this runner."
+
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code
 
