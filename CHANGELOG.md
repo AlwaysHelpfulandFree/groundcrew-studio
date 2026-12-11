@@ -3,7 +3,7 @@
 All notable changes to Groundcrew are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow semver.
 
-## [Unreleased]
+## [0.2.1] - 2026-12-11
 
 ### Changed (skill text, from the first scored eval run)
 - Intake now creates the `.groundcrew/` files with the agent's file tools (read the

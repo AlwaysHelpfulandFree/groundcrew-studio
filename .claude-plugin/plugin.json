@@ -1,6 +1,6 @@
 {
   "name": "groundcrew-studio",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A full product team for AI-assisted builders: takes an idea (or an existing app) through product, UX, UI, architecture, build, QA, security, legal, deployment and operations, with hard gates before anything goes live.",
   "license": "MIT",
   "keywords": [
