@@ -75,6 +75,29 @@ jobs:
             --report evals/results/report.html \
             --json evals/results/run.json
 
+      - name: Summarise the results in the log
+        if: always()
+        run: |
+          if [ ! -f evals/results/run.json ]; then echo "No run.json was written."; exit 0; fi
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync("evals/results/run.json", "utf8"));
+            const a = r.aggregates || {};
+            console.log(`Overall score ${a.overallScore}, ${a.casesPassed}/${a.casesTotal} cases passed, cost $${(r.costUsd || 0).toFixed(2)}, partial: ${r.partial}`);
+            const errs = {};
+            for (const c of r.cases || []) {
+              const runs = (c.arms && c.arms.with) || [];
+              console.log(`\n## ${c.name}: score ${c.aggregates ? c.aggregates.score : "?"}`);
+              runs.forEach((run, i) => {
+                console.log(`  run ${i + 1}: score ${run.score}, turns ${run.turns}${run.error ? ", error: " + run.error.slice(0, 200) : ""}`);
+                for (const g of run.graders || []) {
+                  if (!g.passed) console.log(`    FAIL ${g.name}: ${(g.explanation || "").slice(0, 200)}`);
+                  if (/threw/.test(g.explanation || "")) errs[g.explanation.slice(0, 160)] = (errs[g.explanation.slice(0, 160)] || 0) + 1;
+                }
+              });
+            }
+            for (const [k, n] of Object.entries(errs)) console.log(`::warning::${n} grader call(s) failed: ${k}`);
+          '
+
       - name: Upload the eval report
         if: always()
         uses: actions/upload-artifact@v4
