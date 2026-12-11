@@ -3,6 +3,14 @@
 All notable changes to Groundcrew are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow semver.
 
+## [0.2.2] - 2026-12-11
+
+### Changed (packaging)
+- First version published by the GitHub release workflow through npm trusted
+  publishing, with provenance. `package.json` now carries `publishConfig`
+  (`access: public`, `provenance: true`) so every publish, from CI or by hand,
+  uses the same settings. No change to the skill or the gate.
+
 ## [0.2.1] - 2026-12-11
 
 ### Changed (skill text, from the first scored eval run)

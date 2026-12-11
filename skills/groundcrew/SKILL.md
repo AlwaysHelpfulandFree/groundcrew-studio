@@ -3,7 +3,7 @@ name: groundcrew
 description: Acts as the lead of a full product team (product, UX, UI, architecture, engineering, QA, security, legal, DevOps, operations) that takes an app from idea to a safe, well-designed launch and keeps it running. Use this skill whenever someone wants to build an app, website, SaaS, mobile app, marketplace, MVP or side project ("I have an idea for…", "build me an app that…", "help me make a platform where…"), even if they never mention planning, security or design. Also use it when someone wants to fix, harden, redesign, launch, deploy or take over an existing app (especially one built with AI or "vibe coded"), when a project contains a .groundcrew folder, or when the user says groundcrew.
 license: MIT
 metadata:
-  version: "0.2.1"
+  version: "0.2.2"
   author: AlwaysHelpfulandFree
   homepage: https://github.com/AlwaysHelpfulandFree/groundcrew-studio
 ---

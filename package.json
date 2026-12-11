@@ -1,6 +1,6 @@
 {
   "name": "groundcrew-studio",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A full product team for AI-assisted builders: idea to safe launch, with hard QA, security and legal gates before anything deploys. Agent Skill and Claude Code plugin; works in Codex, Cursor, Antigravity, Gemini CLI and more.",
   "license": "MIT",
   "author": "AlwaysHelpfulandFree",
@@ -15,5 +15,6 @@
     "gate": "node skills/groundcrew/scripts/gatecheck.cjs",
     "prepublishOnly": "npm test"
   },
-  "engines": { "node": ">=18" }
+  "engines": { "node": ">=18" },
+  "publishConfig": { "access": "public", "provenance": true }
 }
