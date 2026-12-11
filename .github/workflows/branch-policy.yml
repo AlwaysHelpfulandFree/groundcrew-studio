@@ -1,0 +1,29 @@
+name: Branch policy
+
+# main only ever receives pull requests from staging, in this repository. Any
+# other source branch fails this check, and branch protection on main requires
+# it, so the rule holds even for administrators who could otherwise bypass the
+# review flow. Everything else goes through a pull request into staging first.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  only-staging-into-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only staging may open a pull request into main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REF" = "staging" ] && [ "$HEAD_REPO" = "$BASE_REPO" ]; then
+            echo "Source is $BASE_REPO:staging. OK."
+          else
+            echo "::error::Pull requests into main must come from the staging branch of this repository, not from $HEAD_REPO:$HEAD_REF. Open this pull request into staging instead; once it is merged there and the pipeline is green, raise staging into main."
+            exit 1
+          fi
