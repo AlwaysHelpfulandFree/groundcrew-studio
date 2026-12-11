@@ -13,6 +13,8 @@
   "scripts": {
     "test": "node --test test/gatecheck.test.cjs",
     "gate": "node skills/groundcrew/scripts/gatecheck.cjs",
+    "build:directory": "node tools/build-directory-edition.cjs",
+    "check:directory": "node tools/build-directory-edition.cjs --check",
     "prepublishOnly": "npm test"
   },
   "engines": { "node": ">=18" },

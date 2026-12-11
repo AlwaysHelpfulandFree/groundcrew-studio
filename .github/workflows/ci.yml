@@ -20,3 +20,4 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: node --check cli/groundcrew-studio.cjs
       - run: npm test
+      - run: npm run check:directory

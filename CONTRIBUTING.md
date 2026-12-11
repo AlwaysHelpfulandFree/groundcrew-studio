@@ -2,6 +2,15 @@
 
 Thanks for helping make AI-built apps safer. Small, focused pull requests are easiest to review.
 
+## The directory edition
+
+`directory/` is the plugin as listed in the claude.ai plugin directory, which
+accepts no scripts or hooks from an unverified organisation. It is generated
+from `skills/groundcrew/` by `tools/build-directory-edition.cjs`; never edit it
+by hand. After changing the skill text, run `npm run build:directory` and commit
+the result; CI fails if it is stale. If a change breaks one of the generator's
+anchors, update the matching replacement in the generator.
+
 ## What we most want
 
 - **Deploy commands the gate should recognise.** Add a regex to `DEPLOY_PATTERNS`
