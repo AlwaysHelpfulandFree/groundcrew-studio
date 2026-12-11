@@ -18,6 +18,6 @@ adversary, and the README says so.
 
 ## Scope
 
-The skill text, `gatecheck.cjs`, `bin/cli.cjs`, the hook configuration and the
+The skill text, `gatecheck.cjs`, `cli/groundcrew-studio.cjs`, the hook configuration and the
 asset templates. Apps built with Groundcrew are their owners' responsibility;
 Groundcrew makes no guarantee that an app is secure or compliant.

@@ -3,6 +3,25 @@
 All notable changes to Groundcrew are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow semver.
 
+## [Unreleased]
+
+### Changed (skill text, from the first scored eval run)
+- Intake now creates the `.groundcrew/` files with the agent's file tools (read the
+  asset, write the file) instead of a shell copy from the skill folder, which
+  sandboxes and permission prompts refused in two of three eval runs, leaving the
+  project with no memory. A refused write is reported, not skipped.
+- Rescue: when git cannot run at all, the agent copies the files it intends to
+  touch into `.groundcrew/baseline/` before editing and tells the owner, instead
+  of editing with no undo. "Git is unavailable" is recorded as a finding.
+- Rescue: the reply to the owner of a live app always ends by saying how fixes
+  reach production: the gates pass first, or the owner approves one fix-only
+  commit through the emergency path.
+
+### Changed (packaging)
+- The npm CLI moved from `bin/cli.cjs` to `cli/groundcrew-studio.cjs`. The
+  claude.ai plugin directory refuses plugins with a `bin/` folder; `npx
+  groundcrew-studio` is unchanged.
+
 ## [0.2.0] - 2026-12-10
 
 ### Changed (gate behaviour)

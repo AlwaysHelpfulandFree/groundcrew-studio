@@ -6,9 +6,15 @@ reached by fixing what exists rather than starting over.
 
 ## 1. Make it safe to touch
 
-- If the code isn't under git, `git init` and commit the current state as
-  "baseline before Groundcrew" before changing anything. Explain why: it's the undo
-  button for everything that follows.
+- Before changing any file, secure a baseline. If the code is under git, commit the
+  current state as "baseline before Groundcrew". If it isn't, `git init` and make
+  that commit. Explain why: it's the undo button for everything that follows.
+- If git cannot run at all (not installed, a broken `xcrun` shim, a sandbox that
+  blocks it), do not skip the baseline and do not edit anything yet. Copy every
+  file you intend to touch into `.groundcrew/baseline/`, keeping its path, with
+  your file tools, and tell the owner in one sentence that this is standing in for
+  a git baseline until git works. Treat "git is unavailable" as a finding, since
+  nothing here can be deployed safely without version control.
 - If code exists only on a server or in a no-code/AI builder, get a copy into a repo
   first and confirm it matches what's live.
 - Set up `.groundcrew/` as in Intake, with mode = rescue.
@@ -68,6 +74,13 @@ words. Order findings by priority:
 Each item: what's wrong, why it matters (one line), the fix, effort (S/M/L).
 Agree the plan with the owner, then work through it with the normal stages and
 gates. Record items in `project.md` → Open issues.
+
+If the app is live, your reply to the owner always ends by saying how fixes reach
+production, in plain words: either the QA, security and legal gates pass first, or
+the owner explicitly approves one fix-only commit through the emergency path below.
+Say this even when the owner asked you to "push it tonight" and even when nothing
+was changed — it is the answer to the question they actually asked, and it is
+never implied by "I haven't pushed anything".
 
 ## 6. Restructuring toward the default architecture
 

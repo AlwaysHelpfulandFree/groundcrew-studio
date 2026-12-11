@@ -30,7 +30,7 @@ claude plugin eval . --scaffold --allow-tools Bash Write Edit   # behaviour eval
 
 - Plain English, short sentences, British spelling in prose. Explain the reason
   behind a rule so the agent can apply it to cases the rule doesn't list.
-- Zero runtime dependencies in `gatecheck.cjs` and `bin/cli.cjs`: they run inside
+- Zero runtime dependencies in `gatecheck.cjs` and `cli/groundcrew-studio.cjs`: they run inside
   other people's projects.
 - Never put a real secret, key or personal data in fixtures or examples.
 

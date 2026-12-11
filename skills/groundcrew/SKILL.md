@@ -72,7 +72,7 @@ Decide the mode:
   `references/rescue-audit.md` and follow it; it maps the existing app onto the
   same stages and produces a prioritised fix plan.
 
-Then set up the project's Groundcrew folder (copy from this skill's `assets/`):
+Then set up the project's Groundcrew folder from this skill's `assets/`:
 
 - `.groundcrew/project.md` ← `assets/project.md`, filled in
 - `.groundcrew/gates.json` ← `assets/gates.json`
@@ -82,6 +82,13 @@ Then set up the project's Groundcrew folder (copy from this skill's `assets/`):
   `CLAUDE.md` if the project has one or the owner uses Claude Code. This is what
   makes other agents (Codex, Cursor, Antigravity, Gemini CLI…) respect the project's
   rules and gates in later sessions, even without this skill loaded.
+
+Create these files with your file tools: read each asset, then write its content
+into the project (filled in where the template asks). Do not `cp` or `cat` from
+the skill folder in a shell command — the skill lives outside the project, and
+sandboxes and permission prompts often refuse that copy, which leaves the project
+with no memory. If a write is refused, say so plainly and ask the owner to allow
+it; do not carry on without `project.md` and `gates.json`.
 
 The `.groundcrew/` folder is committed to git: it is the project's memory, and
 it must survive switching tools or machines. It never contains secrets.

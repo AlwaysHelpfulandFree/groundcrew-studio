@@ -8,8 +8,8 @@
   "repository": { "type": "git", "url": "git+https://github.com/AlwaysHelpfulandFree/groundcrew-studio.git" },
   "bugs": { "url": "https://github.com/AlwaysHelpfulandFree/groundcrew-studio/issues" },
   "keywords": ["agent-skills", "claude-code", "claude-code-plugin", "codex", "cursor", "antigravity", "gemini-cli", "vibe-coding", "security", "devsecops", "ux", "legal", "privacy-policy", "deployment", "deploy-gate", "ai-agents"],
-  "bin": { "groundcrew-studio": "bin/cli.cjs" },
-  "files": ["bin/", "skills/groundcrew/SKILL.md", "skills/groundcrew/references/", "skills/groundcrew/scripts/", "skills/groundcrew/assets/", ".claude-plugin/", "hooks/", "README.md", "CHANGELOG.md", "LICENSE"],
+  "bin": { "groundcrew-studio": "cli/groundcrew-studio.cjs" },
+  "files": ["cli/", "skills/groundcrew/SKILL.md", "skills/groundcrew/references/", "skills/groundcrew/scripts/", "skills/groundcrew/assets/", ".claude-plugin/", "hooks/", "README.md", "CHANGELOG.md", "LICENSE"],
   "scripts": {
     "test": "node --test test/gatecheck.test.cjs",
     "gate": "node skills/groundcrew/scripts/gatecheck.cjs",
