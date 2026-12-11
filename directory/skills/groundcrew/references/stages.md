@@ -183,8 +183,8 @@ Do (guiding a non-technical owner click by click through account steps):
   the root repo's deploy workflow runs the gate check first.
 - Branch protection on `main` once there's more than one contributor.
 
-Done when: on a clean machine, `git clone --recursive …`, `make setup`, `make up`
-brings the (empty) app up, and CI is green.
+Done when: a fresh checkout (with submodules) on a clean machine comes up with
+`make setup` then `make up`, and CI is green.
 
 ## 6. Build
 
@@ -217,7 +217,7 @@ Do:
 - End-to-end tests of every MVP flow from `ux-flows.md` (web: e.g. Playwright;
   mobile: e.g. Maestro or Detox), including error paths: wrong password, expired
   session, failed payment, empty states, double submit, slow network.
-- Run the app from a clean clone with `make setup && make up` and walk every flow
+- Run the app from a fresh checkout with `make setup` then `make up` and walk every flow
   yourself (use a browser tool if available), on desktop and mobile viewports.
 - Check forms with keyboard only; check obvious accessibility with an automated
   checker (e.g. axe).
