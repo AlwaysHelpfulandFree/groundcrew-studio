@@ -72,9 +72,16 @@ claude plugin eval . --scaffold --allow-tools Bash Write Edit   # behaviour eval
 
 ## Releasing (maintainers)
 
-1. On `main`, after `staging` has been merged: update `CHANGELOG.md` and bump
-   `version` in `package.json`, `.claude-plugin/plugin.json` and the `metadata`
-   block of `skills/groundcrew/SKILL.md`, then run `npm run build:directory`.
-2. Tag `vX.Y.Z` and publish a GitHub release; the publish workflow publishes to
-   npm through trusted publishing, with provenance, and skips a version that is
-   already there.
+`main` and `staging` are protected by rulesets (see `.github/rulesets/`): no
+direct pushes, no force pushes, every change through a pull request with the
+checks green. A release therefore travels the same road as any other change.
+
+1. On a branch from `staging` (for example `release/vX.Y.Z`): update
+   `CHANGELOG.md` and bump `version` in `package.json`,
+   `.claude-plugin/plugin.json` and the `metadata` block of
+   `skills/groundcrew/SKILL.md`, then run `npm run build:directory`. Open a pull
+   request into `staging` and merge it once green.
+2. Open the pull request from `staging` into `main` and merge it once green.
+3. Tag the merge commit on `main` as `vX.Y.Z` and publish a GitHub release from
+   that tag; the publish workflow publishes to npm through trusted publishing,
+   with provenance, and skips a version that is already there.
