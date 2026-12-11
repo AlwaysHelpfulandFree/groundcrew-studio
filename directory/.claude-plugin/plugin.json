@@ -13,6 +13,8 @@
   ],
   "homepage": "https://github.com/AlwaysHelpfulandFree/groundcrew-studio",
   "repository": "https://github.com/AlwaysHelpfulandFree/groundcrew-studio",
+  "documentationUrl": "https://github.com/AlwaysHelpfulandFree/groundcrew-studio#readme",
+  "supportUrl": "https://github.com/AlwaysHelpfulandFree/groundcrew-studio/issues",
   "author": {
     "name": "AlwaysHelpfulandFree"
   }
