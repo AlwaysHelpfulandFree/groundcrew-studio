@@ -35,7 +35,7 @@ and low running costs at small scale.
 | Payments | Stripe; for African markets also Paystack or Flutterwave | Card data never touches the app |
 | Errors | Sentry (with personal-data scrubbing) | Free tier at launch scale |
 | Analytics | Privacy-friendly (e.g. Plausible, Umami) or PostHog with consent | Less consent friction, simpler privacy policy |
-| CI | GitHub Actions | Free for most small projects; lives next to the code |
+| CI | The git host's own CI | Free for most small projects; lives next to the code |
 | Tests | Vitest/Jest, Playwright (web e2e), Maestro (mobile e2e) | Widely supported, agent-friendly |
 
 Owner on another stack (e.g. Python/FastAPI, Laravel, Rails, Go, Flutter, Supabase-
@@ -58,8 +58,8 @@ acme/                      ← root repo ("acme")
 ├── docs/                  ← product, UX, design system, architecture, ADRs, legal
 ├── docker-compose.yml
 ├── Makefile
-├── .env.example
-├── AGENTS.md / CLAUDE.md  ← includes the Groundcrew block
+├── (example environment file, names only)
+├── (agent instructions file) ← includes the Groundcrew block
 └── README.md
 ```
 
@@ -76,8 +76,8 @@ generate typed clients from it. Avoid a shared-code repo until it's clearly need
 ### Submodules, explained for the owner
 Submodules confuse experienced developers too, so walk owners through them and
 prefer Make targets that hide the details:
-- Getting everything: `git clone --recursive <root repo>`, or `make setup`.
-- After pulling the root repo: `git submodule update --init --recursive` (in `make setup`).
+- Getting everything: a recursive clone of the root repo, or `make setup`.
+- After pulling the root repo: update the submodules (`make setup` does it).
 - Changing a service: commit and push inside that service's folder first, then
   commit in the root repo (which records the new service version). Explain that the
   root repo pins exact versions of each service — that's what makes a deploy

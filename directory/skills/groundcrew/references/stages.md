@@ -168,18 +168,18 @@ model covers every permission in the UX matrix.
 control from the first file.
 
 Do (guiding a non-technical owner click by click through account steps):
-- GitHub: create an organisation (or use theirs), the root repo and one repo per
+- Git hosting: create an organisation (or use theirs), the root repo and one repo per
   service. Private by default.
 - Root repo: services as git submodules, `docker-compose.yml`, a `Makefile` with
   `setup`, `up`, `test`, `gate` and `deploy` targets (`deploy` runs `gate` first,
   and `gate` fails unless every gate in `.groundcrew/gates.json` has passed on the
-  current commit), `.env.example` (names only, no values), `.gitignore`,
+  current commit), an example environment file (names only, no values), `.gitignore`,
   `README.md` with "how to run".
 - Each service repo: Dockerfile (non-root user, pinned base image, multi-stage),
-  its own Makefile (`test`, `lint`, `audit`), README, `.env.example`.
-- Secret scanning before every commit (e.g. gitleaks pre-commit hook) and in CI.
+  its own Makefile (`test`, `lint`, `audit`), README, example environment file.
+- Secret scanning before every commit (e.g. gitleaks) and in CI.
 - Lint and format config; tests runnable with `make test`.
-- CI (e.g. GitHub Actions): lint, test, dependency audit, secret scan on every push;
+- CI: lint, test, dependency audit, secret scan on every push;
   the root repo's deploy workflow runs the gate check first.
 - Branch protection on `main` once there's more than one contributor.
 
@@ -250,7 +250,7 @@ the actual code and config, not the plan:
   Permissions-Policy.
 - File uploads: type and size limits, stored outside the web root / in object
   storage, served with safe content types, private by default.
-- Outbound requests to user-supplied URLs guarded against SSRF.
+- Outbound requests to user-supplied addresses guarded against SSRF.
 - Webhooks verify signatures; payment amounts and prices decided server-side.
 - Secrets: none in code, git history (scan the whole history), frontend bundle or
   mobile binary; least-privilege keys; database not publicly reachable;

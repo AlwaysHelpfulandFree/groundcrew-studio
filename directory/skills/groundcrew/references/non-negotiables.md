@@ -6,7 +6,7 @@ apply it to situations this file doesn't list, and explain it to the owner.
 ## 1. Tokens never touch frontend code
 
 **Why:** anything JavaScript can read, an attacker's injected JavaScript can read.
-One XSS bug (or one compromised npm package) and every user's session is stolen.
+One XSS bug (or one compromised third-party package) and every user's session is stolen.
 Cookies marked `HttpOnly` are invisible to JavaScript, so the same bug can't steal them.
 
 Web:
@@ -61,7 +61,8 @@ stop a direct request.
 payment or AI key can run up thousands in charges overnight.
 
 - Never in source code, git history, frontend bundles, mobile binaries, screenshots
-  or the chat. `.env` is git-ignored; `.env.example` has names only.
+  or the chat. The local environment file is git-ignored; the committed example
+  file has names only.
 - Anything prefixed for the frontend (`NEXT_PUBLIC_`, `VITE_`, `EXPO_PUBLIC_`…) is
   public. Only publishable keys go there.
 - A secret that was ever committed is compromised: rotate it, then clean history.

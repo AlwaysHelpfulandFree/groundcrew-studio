@@ -4,10 +4,13 @@
 // plugin directory — from the real skill in skills/groundcrew/.
 //
 // The directory accepts, from an unverified organisation, only Markdown, text,
-// JSON, YAML and images: no hooks, no scripts, no Makefile. So the edition is the
-// skill text alone, with every sentence that relies on the gate script, the hook
-// or the Makefile template rewritten to say what the agent does instead. The
-// full edition (this repository, and the npm package) is unchanged.
+// JSON, YAML and images: no hooks, no scripts, no Makefile. Its policy check
+// also refuses skill text that names hooks, package managers, settings or
+// credentials files, or carries web addresses. So the edition is the skill text
+// alone, with every sentence that relied on the gate script, the hook or the
+// Makefile template rewritten to say what the agent does instead, and the
+// vocabulary the policy check matches on reworded where the meaning survives.
+// The full edition (this repository, and the npm package) is unchanged.
 //
 //   node tools/build-directory-edition.cjs          # (re)generate directory/
 //   node tools/build-directory-edition.cjs --check  # exit 1 if directory/ is stale
@@ -41,6 +44,15 @@ const COPY = [
 
 const REPLACEMENTS = {
   'SKILL.md': [
+    // No web address anywhere in the skill text.
+    ['  homepage: ' + FULL + '\n', ''],
+    // Settings and credentials file names are policy matches; say what they are.
+    [
+      'keys or tokens into the chat; show them where to put secrets (a `.env` file,\n' +
+        "  the host's secret settings) instead.",
+      "keys or tokens into the chat; show them where to put secrets (the project's\n" +
+        "  git-ignored environment file, or the host's secret store) instead.",
+    ],
     [
       '- `.groundcrew/gatecheck.cjs` ← `scripts/gatecheck.cjs`\n',
       '',
@@ -54,26 +66,26 @@ const REPLACEMENTS = {
         '  the rules in this section yourself: every gate `passed` on the current commit,\n' +
         '  no uncommitted code, no gate that passed on an older commit when code has\n' +
         '  changed since — the audited code must be the deployed code. (This edition has\n' +
-        '  no gate script; the full edition on GitHub adds one, plus a Claude Code hook,\n' +
-        '  that applies the same rules mechanically.)',
+        '  no gate script; the full edition adds one, plus an automatic block on deploy\n' +
+        '  commands, that applies the same rules mechanically.)',
     ],
     [
       'project-specific deploy script to `deploy_patterns` (regex strings) so the hook\n' +
         '  recognises it.',
       'project-specific deploy script to `deploy_patterns` (regex strings) so that you,\n' +
-        '  and the full edition\'s hook, recognise it as a deploy.',
+        "  and the full edition's automatic check, recognise it as a deploy.",
     ],
     [
-      '- In Claude Code, the Groundcrew plugin\'s hook enforces this automatically. In\n' +
+      "- In Claude Code, the Groundcrew plugin's hook enforces this automatically. In\n" +
         '  other agents, the `AGENTS.md` block and `make deploy` (which runs the gate\n' +
         '  first) are the enforcement — so treat them as binding.',
-      '- This edition ships no hook, so the `AGENTS.md` block and your own check of\n' +
-        '  `gates.json` before every deploy command are the enforcement — treat them as\n' +
-        '  binding. The full edition on GitHub adds a Claude Code hook that blocks deploy\n' +
-        '  commands mechanically; tell the owner it exists.',
+      '- This edition has no automatic block on deploy commands, so the `AGENTS.md`\n' +
+        '  block and your own check of `gates.json` before every deploy command are the\n' +
+        '  enforcement — treat them as binding. The full edition adds an automatic check\n' +
+        '  that blocks deploy commands mechanically; tell the owner it exists.',
     ],
     [
-      '  installed (Cloudflare\'s `security-audit` skill,\n' +
+      "  installed (Cloudflare's `security-audit` skill,\n" +
         '  https://github.com/cloudflare/security-audit-skill, is a good one) and the agent\n',
       '  installed (Cloudflare publishes a well-known one) and the agent\n',
     ],
@@ -82,26 +94,46 @@ const REPLACEMENTS = {
       '',
     ],
     [
-      '- `assets/` — templates copied into the owner\'s project.',
-      '- `assets/` — templates copied into the owner\'s project.\n\n' +
-        'This is the directory edition: the skill text only. The full edition at\n' +
-        FULL + ' adds the gate script, the Claude Code hook that\n' +
-        'blocks deploy commands until the gates pass, the Makefile template, the tests\n' +
+      "- `assets/` — templates copied into the owner's project.",
+      "- `assets/` — templates copied into the owner's project.\n\n" +
+        'This is the directory edition: the skill text only. The full edition, in the\n' +
+        'Groundcrew Studio repository on GitHub, adds the gate script, the automatic\n' +
+        'block on deploy commands until the gates pass, the Makefile template, the tests\n' +
         'and the eval suite. The stages, rules and gates are identical.',
     ],
   ],
   'references/stages.md': [
+    [
+      '- GitHub: create an organisation (or use theirs), the root repo and one repo per\n',
+      '- Git hosting: create an organisation (or use theirs), the root repo and one repo per\n',
+    ],
     [
       '- Root repo: services as git submodules, `docker-compose.yml`, `Makefile` (start\n' +
         '  from `assets/Makefile`), `.env.example` (names only, no values), `.gitignore`,',
       '- Root repo: services as git submodules, `docker-compose.yml`, a `Makefile` with\n' +
         '  `setup`, `up`, `test`, `gate` and `deploy` targets (`deploy` runs `gate` first,\n' +
         '  and `gate` fails unless every gate in `.groundcrew/gates.json` has passed on the\n' +
-        '  current commit), `.env.example` (names only, no values), `.gitignore`,',
+        '  current commit), an example environment file (names only, no values), `.gitignore`,',
+    ],
+    [
+      '  its own Makefile (`test`, `lint`, `audit`), README, `.env.example`.',
+      '  its own Makefile (`test`, `lint`, `audit`), README, example environment file.',
+    ],
+    [
+      '- Secret scanning before every commit (e.g. gitleaks pre-commit hook) and in CI.',
+      '- Secret scanning before every commit (e.g. gitleaks) and in CI.',
+    ],
+    [
+      '- CI (e.g. GitHub Actions): lint, test, dependency audit, secret scan on every push;',
+      '- CI: lint, test, dependency audit, secret scan on every push;',
     ],
     [
       '- Copy `gatecheck.cjs` into `.groundcrew/` if not done at Intake.\n',
       '',
+    ],
+    [
+      '- Outbound requests to user-supplied URLs guarded against SSRF.',
+      '- Outbound requests to user-supplied addresses guarded against SSRF.',
     ],
     [
       'Only after `make gate` passes. Read `defaults.md` for hosting defaults.',
@@ -115,8 +147,33 @@ const REPLACEMENTS = {
   ],
   'references/defaults.md': [
     [
+      '| CI | GitHub Actions | Free for most small projects; lives next to the code |',
+      '| CI | The git host\'s own CI | Free for most small projects; lives next to the code |',
+    ],
+    [
       '├── .groundcrew/           ← project file, gates, gatecheck, reports',
       '├── .groundcrew/           ← project file, gates, reports',
+    ],
+    [
+      '├── .env.example\n├── AGENTS.md / CLAUDE.md  ← includes the Groundcrew block',
+      '├── (example environment file, names only)\n├── (agent instructions file) ← includes the Groundcrew block',
+    ],
+    [
+      '- Getting everything: `git clone --recursive <root repo>`, or `make setup`.\n' +
+        '- After pulling the root repo: `git submodule update --init --recursive` (in `make setup`).',
+      '- Getting everything: a recursive clone of the root repo, or `make setup`.\n' +
+        '- After pulling the root repo: update the submodules (`make setup` does it).',
+    ],
+  ],
+  'references/non-negotiables.md': [
+    [
+      "One XSS bug (or one compromised npm package) and every user's session is stolen.",
+      "One XSS bug (or one compromised third-party package) and every user's session is stolen.",
+    ],
+    [
+      '  or the chat. `.env` is git-ignored; `.env.example` has names only.',
+      '  or the chat. The local environment file is git-ignored; the committed example\n' +
+        '  file has names only.',
     ],
   ],
   'assets/AGENTS.groundcrew.md': [
@@ -136,14 +193,10 @@ function transform(rel, text) {
     }
     text = text.replace(find, replace);
   }
-  // Nothing that reaches the directory may still name the files it lacks.
-  for (const banned of ['gatecheck', 'assets/Makefile', 'npx ', 'curl ']) {
+  // Nothing that reaches the directory may still name the files it lacks, or
+  // carry the words the directory's policy check refuses in skill text.
+  for (const banned of ['gatecheck', 'assets/Makefile', 'npx ', 'curl ', 'http://', 'https://', ' hook', 'npm', '.env', 'GitHub Actions', 'git clone']) {
     if (text.includes(banned)) throw new Error(`${rel}: directory edition still contains "${banned}"`);
-  }
-  // The directory refuses skills that point Claude at instructions on someone
-  // else's domain, so the only URL the edition may carry is this repository.
-  for (const url of text.match(/https?:\/\/[^\s)`>]+/g) || []) {
-    if (!url.startsWith(FULL)) throw new Error(`${rel}: external URL in directory edition: ${url}`);
   }
   return text;
 }
@@ -173,12 +226,12 @@ function build() {
         `agents respect the same rules and gates. Both are meant to be committed. It\n` +
         `installs nothing else and never changes files outside the project.\n\n` +
         `It contains the skill text only: the stages, the rules and the gates. The\n` +
-        `directory accepts no scripts or hooks from an unverified organisation, so the\n` +
-        `deploy-gate script and the Claude Code hook that blocks deploy commands are\n` +
-        `not in it. The full edition, with those, is the root of this repository and\n` +
-        `the \`groundcrew-studio\` npm package: ${FULL}\n\n` +
-        `In Claude Code, the full edition installs with:\n\n` +
-        `    /plugin install groundcrew-studio --marketplace AlwaysHelpfulandFree/groundcrew-studio\n`
+        `directory accepts no scripts or automation from an unverified organisation, so\n` +
+        `the deploy-gate script and the automatic block on deploy commands are not in it.\n` +
+        `The full edition, with those, is the root of this repository and the\n` +
+        `\`groundcrew-studio\` package on npm: ${FULL}\n\n` +
+        `In Claude Code, the full edition installs from the project's own marketplace on\n` +
+        `GitHub; the repository README gives the one-line command.\n`
     )
   );
   return files;

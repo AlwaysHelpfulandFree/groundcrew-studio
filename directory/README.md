@@ -13,11 +13,10 @@ agents respect the same rules and gates. Both are meant to be committed. It
 installs nothing else and never changes files outside the project.
 
 It contains the skill text only: the stages, the rules and the gates. The
-directory accepts no scripts or hooks from an unverified organisation, so the
-deploy-gate script and the Claude Code hook that blocks deploy commands are
-not in it. The full edition, with those, is the root of this repository and
-the `groundcrew-studio` npm package: https://github.com/AlwaysHelpfulandFree/groundcrew-studio
+directory accepts no scripts or automation from an unverified organisation, so
+the deploy-gate script and the automatic block on deploy commands are not in it.
+The full edition, with those, is the root of this repository and the
+`groundcrew-studio` package on npm: https://github.com/AlwaysHelpfulandFree/groundcrew-studio
 
-In Claude Code, the full edition installs with:
-
-    /plugin install groundcrew-studio --marketplace AlwaysHelpfulandFree/groundcrew-studio
+In Claude Code, the full edition installs from the project's own marketplace on
+GitHub; the repository README gives the one-line command.

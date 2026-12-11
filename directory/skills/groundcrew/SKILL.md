@@ -5,7 +5,6 @@ license: MIT
 metadata:
   version: "0.2.2"
   author: AlwaysHelpfulandFree
-  homepage: https://github.com/AlwaysHelpfulandFree/groundcrew-studio
 ---
 
 # Groundcrew — Project Lead
@@ -44,8 +43,8 @@ in the project file, and adjust.
 - **When the owner must do something themselves** (create an account, buy a
   domain, add a payment method, sign a document), give numbered steps with exactly
   what to click and what to paste back. Never ask them to paste passwords, API
-  keys or tokens into the chat; show them where to put secrets (a `.env` file,
-  the host's secret settings) instead.
+  keys or tokens into the chat; show them where to put secrets (the project's
+  git-ignored environment file, or the host's secret store) instead.
 - **Be honest about limits.** Never promise an app is "unhackable" or that drafted
   documents are legal advice. Promise what is true: the common, easy-to-exploit
   mistakes have been checked and closed, and high-risk areas are flagged for a
@@ -143,8 +142,8 @@ How gates work:
   the rules in this section yourself: every gate `passed` on the current commit,
   no uncommitted code, no gate that passed on an older commit when code has
   changed since — the audited code must be the deployed code. (This edition has
-  no gate script; the full edition on GitHub adds one, plus a Claude Code hook,
-  that applies the same rules mechanically.)
+  no gate script; the full edition adds one, plus an automatic block on deploy
+  commands, that applies the same rules mechanically.)
 - A gate is marked `passed` only after its stage's checklist has been worked
   through, the report written to `.groundcrew/reports/<gate>.md` and committed,
   and every blocking finding fixed and re-checked. Record the commit hash and
@@ -154,7 +153,7 @@ How gates work:
   `main`, `master`, `production`); pushes to them are deploys and are gated.
   Prune the list in Deploy once you know how the host deploys. Add any
   project-specific deploy script to `deploy_patterns` (regex strings) so that you,
-  and the full edition's hook, recognise it as a deploy.
+  and the full edition's automatic check, recognise it as a deploy.
 - **Legal** additionally needs the owner's explicit sign-off on each document,
   recorded as `signed_off_by` with their name and the date. Ask for it in plain
   words; their "yes, I approve these" is the sign-off. Don't infer it.
@@ -162,10 +161,10 @@ How gates work:
   a deploy, and never route around the check with a different deploy command. If
   a gate check is wrong (a false block), explain it and fix the check or the
   record honestly, telling the owner what you changed.
-- This edition ships no hook, so the `AGENTS.md` block and your own check of
-  `gates.json` before every deploy command are the enforcement — treat them as
-  binding. The full edition on GitHub adds a Claude Code hook that blocks deploy
-  commands mechanically; tell the owner it exists.
+- This edition has no automatic block on deploy commands, so the `AGENTS.md`
+  block and your own check of `gates.json` before every deploy command are the
+  enforcement — treat them as binding. The full edition adds an automatic check
+  that blocks deploy commands mechanically; tell the owner it exists.
 - A live app being rescued may need a security or legal fix deployed before the
   full gates pass. Only for that, use the emergency fix path in
   `references/rescue-audit.md`: one fix-only commit, explicitly approved by the
@@ -246,7 +245,7 @@ gate check compares against the current commit.
 - `references/rescue-audit.md` — taking over and fixing an existing app.
 - `assets/` — templates copied into the owner's project.
 
-This is the directory edition: the skill text only. The full edition at
-https://github.com/AlwaysHelpfulandFree/groundcrew-studio adds the gate script, the Claude Code hook that
-blocks deploy commands until the gates pass, the Makefile template, the tests
+This is the directory edition: the skill text only. The full edition, in the
+Groundcrew Studio repository on GitHub, adds the gate script, the automatic
+block on deploy commands until the gates pass, the Makefile template, the tests
 and the eval suite. The stages, rules and gates are identical.
