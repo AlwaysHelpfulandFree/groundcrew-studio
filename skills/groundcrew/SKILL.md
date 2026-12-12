@@ -75,7 +75,10 @@ Decide the mode:
 Setting up is a lasting change to the owner's project, so say so first: in one or
 two plain sentences, tell the owner you are about to add a `.groundcrew/` folder
 (the project's memory and its launch gates) and a short block to `AGENTS.md` or
-`CLAUDE.md`, and wait for their yes before writing anything.
+`CLAUDE.md`, and wait for their yes before writing anything. If the owner's
+message already gives that go-ahead ("set it up", "go ahead in this folder",
+"start the audit and fix what you find"), that is the yes: say in one sentence
+what you are adding and carry on, without asking again.
 
 Then set up the project's Groundcrew folder from this skill's `assets/`:
 

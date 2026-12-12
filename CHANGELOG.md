@@ -11,6 +11,12 @@ All notable changes to Groundcrew are recorded here. The format follows
   check). The eval suite now runs in CI with Claude Fable 5.1 on every pull
   request into `staging` and `main`.
 
+### Changed
+- Intake no longer asks for permission a second time: if the owner's message
+  already says to go ahead and set things up, Groundcrew says what it is adding
+  and carries on. The new-idea and rescue eval prompts now include that
+  go-ahead, since an eval run has only one message from the owner.
+
 ## [0.2.2] - 2026-12-11
 
 ### Changed (packaging)
