@@ -1,9 +1,13 @@
 name: CI
 
+# Unit tests and packaging checks. Runs on every pull request into staging or
+# main, and on every push to those branches. The LLM eval suite is a separate
+# workflow (evals.yml) because it costs money and needs an API key.
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   pull_request:
+    branches: [main, staging]
 
 jobs:
   test:

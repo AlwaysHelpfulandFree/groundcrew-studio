@@ -3,6 +3,14 @@
 All notable changes to Groundcrew are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow semver.
 
+## [Unreleased]
+
+### Added (repository)
+- A `staging` branch and a pull-request flow: changes land in `staging` first,
+  and only `staging` may be merged into `main` (enforced by the `Branch policy`
+  check). The eval suite now runs in CI with Claude Fable 5.1 on every pull
+  request into `staging` and `main`.
+
 ## [0.2.2] - 2026-12-11
 
 ### Changed (packaging)
