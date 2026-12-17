@@ -3,6 +3,20 @@
 All notable changes to Groundcrew are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow semver.
 
+## [Unreleased]
+
+### Added (repository)
+- A `staging` branch and a pull-request flow: changes land in `staging` first,
+  and only `staging` may be merged into `main` (enforced by the `Branch policy`
+  check). The eval suite now runs in CI with Claude Fable 5.1 on every pull
+  request into `staging` and `main`.
+
+### Changed
+- Intake no longer asks for permission a second time: if the owner's message
+  already says to go ahead and set things up, Groundcrew says what it is adding
+  and carries on. The new-idea and rescue eval prompts now include that
+  go-ahead, since an eval run has only one message from the owner.
+
 ## [0.2.2] - 2026-12-11
 
 ### Changed (packaging)

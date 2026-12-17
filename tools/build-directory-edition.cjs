@@ -186,6 +186,9 @@ const REPLACEMENTS = {
 };
 
 function transform(rel, text) {
+  // A Windows checkout with autocrlf hands us CRLF; the anchors and the files we
+  // write are LF. Normalise on the way in so the build is identical everywhere.
+  text = text.replace(/\r\n/g, '\n');
   for (const [find, replace] of REPLACEMENTS[rel] || []) {
     const n = text.split(find).length - 1;
     if (n !== 1) {
@@ -205,7 +208,11 @@ function build() {
   const files = new Map(); // served path -> Buffer
   for (const rel of COPY) {
     const src = fs.readFileSync(path.join(SRC, rel));
-    const out = rel.endsWith('.md') ? Buffer.from(transform(rel, src.toString('utf8'))) : src;
+    const out = rel.endsWith('.md')
+      ? Buffer.from(transform(rel, src.toString('utf8')))
+      : rel.endsWith('.json')
+        ? Buffer.from(src.toString('utf8').replace(/\r\n/g, '\n'))
+        : src;
     files.set(path.posix.join('skills/groundcrew', rel), out);
   }
   const plugin = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'plugin.json'), 'utf8'));
@@ -244,7 +251,11 @@ function readTree(dir) {
     for (const ent of fs.readdirSync(d, { withFileTypes: true })) {
       const p = path.join(d, ent.name);
       if (ent.isDirectory()) walk(p);
-      else files.set(path.relative(dir, p).split(path.sep).join('/'), fs.readFileSync(p));
+      else {
+        let buf = fs.readFileSync(p);
+        if (/\.(md|json)$/.test(p)) buf = Buffer.from(buf.toString('utf8').replace(/\r\n/g, '\n'));
+        files.set(path.relative(dir, p).split(path.sep).join('/'), buf);
+      }
     }
   };
   walk(dir);
