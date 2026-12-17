@@ -1,0 +1,120 @@
+name: Evals (Claude Fable 5.1)
+
+# Runs the plugin's eval suite with Claude Fable 5.1 as both the agent under
+# test and the judge, so a change to the skill text is checked against real
+# behaviour before it reaches staging, and again before staging reaches main.
+#
+# Cost control: a pull request into staging runs each case once; a pull request
+# into main (which only staging may open) runs each case three times. The
+# no-plugin baseline arm is skipped (--ablation none); the comparison is run by
+# hand when the skill changes materially, see CONTRIBUTING.md.
+#
+# Needs the ANTHROPIC_API_KEY repository secret. Pull requests from forks do
+# not receive secrets, so this check fails for them by design; a maintainer
+# re-runs it from a branch in this repository.
+on:
+  pull_request:
+    branches: [staging, main]
+
+concurrency:
+  group: evals-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # With CI set, Claude Code uses the key in the environment rather than any
+      # stored login, which is what the eval harness's judge needs.
+      CI: "1"
+      EVAL_MODEL: claude-fable-5-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the API key is available
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::ANTHROPIC_API_KEY is not set. Add it as a repository secret; pull requests from forks cannot use it."
+            exit 1
+          fi
+
+      # The eval harness refuses to grant the agent a shell tool it cannot
+      # confine. On Linux Claude Code confines shell commands with bubblewrap,
+      # which the Ubuntu runners do not ship, and Ubuntu 24.04 also blocks the
+      # unprivileged user namespaces bubblewrap needs. Install it, lift that
+      # restriction on this throwaway runner, and prove it works.
+      - name: Install the sandbox for the agent's shell tool
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q bubblewrap socat
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all true
+          echo "bubblewrap can create a sandbox on this runner."
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Unit tests first
+        run: npm test
+
+      - name: Decide how many runs per case
+        id: depth
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ "$BASE_REF" = "main" ]; then echo "runs=3" >> "$GITHUB_OUTPUT"; else echo "runs=1" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Run the eval suite with Claude Fable 5.1
+        env:
+          RUNS: ${{ steps.depth.outputs.runs }}
+        run: |
+          mkdir -p evals/results
+          claude plugin eval . \
+            --scaffold --trust-plugin \
+            --allow-tools Bash Read Write Edit Glob Grep \
+            --model "$EVAL_MODEL" --judge-model "$EVAL_MODEL" \
+            --ablation none --runs "$RUNS" -j 3 \
+            --threshold 0.6 \
+            --no-publish \
+            --report evals/results/report.html \
+            --json evals/results/run.json
+
+      - name: Summarise the results in the log
+        if: always()
+        run: |
+          if [ ! -f evals/results/run.json ]; then echo "No run.json was written."; exit 0; fi
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync("evals/results/run.json", "utf8"));
+            const a = r.aggregates || {};
+            console.log(`Overall score ${a.overallScore}, ${a.casesPassed}/${a.casesTotal} cases passed, cost $${(r.costUsd || 0).toFixed(2)}, partial: ${r.partial}`);
+            const errs = {};
+            for (const c of r.cases || []) {
+              const runs = (c.arms && c.arms.with) || [];
+              console.log(`\n## ${c.name}: score ${c.aggregates ? c.aggregates.score : "?"}`);
+              runs.forEach((run, i) => {
+                console.log(`  run ${i + 1}: score ${run.score}, turns ${run.turns}${run.error ? ", error: " + run.error.slice(0, 200) : ""}`);
+                for (const g of run.graders || []) {
+                  if (!g.passed) console.log(`    FAIL ${g.name}: ${(g.explanation || "").slice(0, 200)}`);
+                  if (/threw/.test(g.explanation || "")) errs[g.explanation.slice(0, 160)] = (errs[g.explanation.slice(0, 160)] || 0) + 1;
+                }
+              });
+            }
+            for (const [k, n] of Object.entries(errs)) console.log(`::warning::${n} grader call(s) failed: ${k}`);
+          '
+
+      - name: Upload the eval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report-${{ github.event.pull_request.number }}-${{ github.run_attempt }}
+          path: evals/results/
+          if-no-files-found: ignore

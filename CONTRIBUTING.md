@@ -26,6 +26,33 @@ anchors, update the matching replacement in the generator.
 - **Eval cases.** Add a folder under `evals/` with `case.yaml`, `prompt.md` and
   `graders/`. Fixture code goes under `files/` and is placed by `place-files.sh`.
 
+## Branches and pull requests
+
+Two long-lived branches:
+
+- `staging` — where every change lands first. Open your pull request into
+  `staging`, from a feature branch in this repository.
+- `main` — what people install and what releases are cut from. The only pull
+  requests `main` accepts come from `staging`; the `Branch policy` check fails any
+  other source, and branch protection requires that check.
+
+The pipeline on a pull request into `staging`:
+
+1. `CI` — the gate unit tests, a syntax check of the CLI and the directory-edition
+   freshness check, on Linux, macOS and Windows across Node 18, 20 and 22.
+2. `Evals (Claude Fable 5.1)` — the eval suite in `evals/`, run with Claude Fable
+   5.1 as both the agent under test and the judge, one run per case, no baseline
+   arm. It needs the `ANTHROPIC_API_KEY` repository secret, so it cannot run for
+   pull requests from forks; a maintainer re-runs those from a branch here.
+
+Once both are green and the pull request is merged into `staging`, raise
+`staging` into `main`. That pull request runs the same pipeline with three runs
+per case. Merge it, then release from `main` as described below.
+
+The with-versus-without comparison (`--ablation with-without`) is not part of
+the pipeline because it doubles the cost; run it locally when the skill text
+changes materially and quote the delta in the pull request.
+
 ## Running things
 
 ```bash
@@ -45,5 +72,16 @@ claude plugin eval . --scaffold --allow-tools Bash Write Edit   # behaviour eval
 
 ## Releasing (maintainers)
 
-1. Update `CHANGELOG.md` and bump `version` in `package.json` and `.claude-plugin/plugin.json`.
-2. Tag `vX.Y.Z` and publish a GitHub release; the publish workflow pushes to npm.
+`main` and `staging` are protected by rulesets (see `.github/rulesets/`): no
+direct pushes, no force pushes, every change through a pull request with the
+checks green. A release therefore travels the same road as any other change.
+
+1. On a branch from `staging` (for example `release/vX.Y.Z`): update
+   `CHANGELOG.md` and bump `version` in `package.json`,
+   `.claude-plugin/plugin.json` and the `metadata` block of
+   `skills/groundcrew/SKILL.md`, then run `npm run build:directory`. Open a pull
+   request into `staging` and merge it once green.
+2. Open the pull request from `staging` into `main` and merge it once green.
+3. Tag the merge commit on `main` as `vX.Y.Z` and publish a GitHub release from
+   that tag; the publish workflow publishes to npm through trusted publishing,
+   with provenance, and skips a version that is already there.
