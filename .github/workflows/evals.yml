@@ -4,14 +4,18 @@ name: Evals (Claude Fable 5.1)
 # test and the judge, so a change to the skill text is checked against real
 # behaviour before it reaches staging, and again before staging reaches main.
 #
-# Cost control: a pull request into staging runs each case once; a pull request
-# into main (which only staging may open) runs each case three times. The
+# Cost control: the suite only runs when the pull request changes skills/ or
+# evals/. Otherwise the job skips the paid steps and still succeeds, because it
+# is a required check: a `paths:` filter on the trigger would leave the check
+# pending for ever and block the merge. When the suite does run, a pull request
+# into staging runs each case once and a pull request into main (which only
+# staging may open) runs each case three times. The
 # no-plugin baseline arm is skipped (--ablation none); the comparison is run by
 # hand when the skill changes materially, see CONTRIBUTING.md.
 #
 # Needs the ANTHROPIC_API_KEY repository secret. Pull requests from forks do
-# not receive secrets, so this check fails for them by design; a maintainer
-# re-runs it from a branch in this repository.
+# not receive secrets, so when one changes skills/ or evals/ this check fails
+# by design; a maintainer re-runs it from a branch in this repository.
 on:
   pull_request:
     branches: [staging, main]
@@ -35,12 +39,32 @@ jobs:
       CI: "1"
       EVAL_MODEL: claude-fable-5-1
     steps:
+      # The checkout is GitHub's test merge of the pull request: its first
+      # parent is the base branch, so two commits are enough to compare.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Decide whether this pull request needs the evals
+        id: scope
+        run: |
+          changed="$(git diff --name-only HEAD^1 HEAD -- skills evals)"
+          if [ -n "$changed" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Running the evals. Changed files under skills/ or evals/:"
+            echo "$changed"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Evals skipped: this pull request changes nothing under skills/ or evals/."
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.scope.outputs.run == 'true'
         with:
           node-version: 22
 
       - name: Check the API key is available
+        if: steps.scope.outputs.run == 'true'
         run: |
           if [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "::error::ANTHROPIC_API_KEY is not set. Add it as a repository secret; pull requests from forks cannot use it."
@@ -53,6 +77,7 @@ jobs:
       # unprivileged user namespaces bubblewrap needs. Install it, lift that
       # restriction on this throwaway runner, and prove it works.
       - name: Install the sandbox for the agent's shell tool
+        if: steps.scope.outputs.run == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q bubblewrap socat
@@ -61,12 +86,15 @@ jobs:
           echo "bubblewrap can create a sandbox on this runner."
 
       - name: Install Claude Code
+        if: steps.scope.outputs.run == 'true'
         run: npm install -g @anthropic-ai/claude-code
 
       - name: Unit tests first
+        if: steps.scope.outputs.run == 'true'
         run: npm test
 
       - name: Decide how many runs per case
+        if: steps.scope.outputs.run == 'true'
         id: depth
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -74,6 +102,7 @@ jobs:
           if [ "$BASE_REF" = "main" ]; then echo "runs=3" >> "$GITHUB_OUTPUT"; else echo "runs=1" >> "$GITHUB_OUTPUT"; fi
 
       - name: Run the eval suite with Claude Fable 5.1
+        if: steps.scope.outputs.run == 'true'
         env:
           RUNS: ${{ steps.depth.outputs.runs }}
         run: |
@@ -89,7 +118,7 @@ jobs:
             --json evals/results/run.json
 
       - name: Summarise the results in the log
-        if: always()
+        if: always() && steps.scope.outputs.run == 'true'
         run: |
           if [ ! -f evals/results/run.json ]; then echo "No run.json was written."; exit 0; fi
           node -e '
@@ -112,7 +141,7 @@ jobs:
           '
 
       - name: Upload the eval report
-        if: always()
+        if: always() && steps.scope.outputs.run == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: eval-report-${{ github.event.pull_request.number }}-${{ github.run_attempt }}

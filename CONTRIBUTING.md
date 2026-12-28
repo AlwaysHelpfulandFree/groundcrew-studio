@@ -42,12 +42,20 @@ The pipeline on a pull request into `staging`:
    freshness check, on Linux, macOS and Windows across Node 18, 20 and 22.
 2. `Evals (Claude Fable 5.1)` — the eval suite in `evals/`, run with Claude Fable
    5.1 as both the agent under test and the judge, one run per case, no baseline
-   arm. It needs the `ANTHROPIC_API_KEY` repository secret, so it cannot run for
-   pull requests from forks; a maintainer re-runs those from a branch here.
+   arm. It runs only when the pull request changes `skills/` or `evals/`;
+   otherwise the check passes without running anything, because each run costs
+   real money. It needs the `ANTHROPIC_API_KEY` repository secret, so it cannot
+   run for pull requests from forks; a maintainer re-runs those from a branch
+   here.
 
 Once both are green and the pull request is merged into `staging`, raise
 `staging` into `main`. That pull request runs the same pipeline with three runs
 per case. Merge it, then release from `main` as described below.
+
+Start feature branches from `main` when `staging` has nothing unreleased. Each
+merge into `main` adds a merge commit that `staging` does not have, and `main`
+only accepts a branch that is up to date with it; the next feature branch is
+what carries that commit back into `staging`.
 
 The with-versus-without comparison (`--ablation with-without`) is not part of
 the pipeline because it doubles the cost; run it locally when the skill text
@@ -76,7 +84,8 @@ claude plugin eval . --scaffold --allow-tools Bash Write Edit   # behaviour eval
 direct pushes, no force pushes, every change through a pull request with the
 checks green. A release therefore travels the same road as any other change.
 
-1. On a branch from `staging` (for example `release/vX.Y.Z`): update
+1. On a branch from `staging` (for example `release/vX.Y.Z`; merge `main` into it
+   if `main` has commits `staging` lacks): update
    `CHANGELOG.md` and bump `version` in `package.json`,
    `.claude-plugin/plugin.json` and the `metadata` block of
    `skills/groundcrew/SKILL.md`, then run `npm run build:directory`. Open a pull
